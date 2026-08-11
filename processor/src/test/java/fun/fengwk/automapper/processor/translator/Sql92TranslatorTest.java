@@ -402,6 +402,147 @@ public class Sql92TranslatorTest {
     }
 
     @Test
+    public void testFindAllOrderByFieldName() {
+        String methodName = "findAllOrderByCreateTime";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+        BeanField bf3 = new BeanField("userAddress", "user_address", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2, bf3));
+
+        Sql92Translator translator = new Sql92Translator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        assert DOMUtils.toString(translator.getDocument()).equals(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+                        "<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n" +
+                        "<mapper namespace=\"demo\">\n" +
+                        "\n" +
+                        "<!--auto mapper generate-->\n" +
+                        "<select id=\"findAllOrderByCreateTime\" resultType=\"DemoDO\">\n" +
+                        "    select id, gmt_create as \"createTime\", user_address as \"userAddress\"\n" +
+                        "    from demo\n" +
+                        "    order by gmt_create\n" +
+                        "</select>\n" +
+                        "</mapper>"
+        );
+    }
+
+    @Test
+    public void testFindAllOrderByMultiField() {
+        String methodName = "findAllOrderByCreateTimeAndIdDesc";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        Sql92Translator translator = new Sql92Translator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        assert DOMUtils.toString(translator.getDocument()).equals(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+                        "<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n" +
+                        "<mapper namespace=\"demo\">\n" +
+                        "\n" +
+                        "<!--auto mapper generate-->\n" +
+                        "<select id=\"findAllOrderByCreateTimeAndIdDesc\" resultType=\"DemoDO\">\n" +
+                        "    select id, gmt_create as \"createTime\"\n" +
+                        "    from demo\n" +
+                        "    order by gmt_create, id desc\n" +
+                        "</select>\n" +
+                        "</mapper>"
+        );
+    }
+
+    @Test
+    public void testFindAllOrderByFallback() {
+        String methodName = "findAllOrderBySomeField";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        Sql92Translator translator = new Sql92Translator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        assert DOMUtils.toString(translator.getDocument()).equals(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+                        "<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n" +
+                        "<mapper namespace=\"demo\">\n" +
+                        "\n" +
+                        "<!--auto mapper generate-->\n" +
+                        "<select id=\"findAllOrderBySomeField\" resultType=\"DemoDO\">\n" +
+                        "    select id, gmt_create as \"createTime\"\n" +
+                        "    from demo\n" +
+                        "    order by some_field\n" +
+                        "</select>\n" +
+                        "</mapper>"
+        );
+    }
+
+    @Test
+    public void testFindAllOrderByMethodExpr() {
+        String methodName = "listByCreateTime";
+        String methodExpr = "findAllOrderByCreateTime";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        Sql92Translator translator = new Sql92Translator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, methodExpr, null, ret, false));
+
+        assert DOMUtils.toString(translator.getDocument()).equals(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+                        "<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n" +
+                        "<mapper namespace=\"demo\">\n" +
+                        "\n" +
+                        "<!--auto mapper generate-->\n" +
+                        "<select id=\"listByCreateTime\" resultType=\"DemoDO\">\n" +
+                        "    select id, gmt_create as \"createTime\"\n" +
+                        "    from demo\n" +
+                        "    order by gmt_create\n" +
+                        "</select>\n" +
+                        "</mapper>"
+        );
+    }
+
+    @Test
+    public void testPageAllOrderByFieldName() {
+        String methodName = "pageAllOrderByCreateTime";
+
+        Param p1 = new Param("int", "int", "offset", "offset", false, false, false, false, null, false, false);
+        Param p2 = new Param("int", "int", "limit", "limit", false, false, false, false, null, false, false);
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        Sql92Translator translator = new Sql92Translator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, Arrays.asList(p1, p2), ret, false));
+
+        assert DOMUtils.toString(translator.getDocument()).equals(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" +
+                        "<!DOCTYPE mapper PUBLIC \"-//mybatis.org//DTD Mapper 3.0//EN\" \"http://mybatis.org/dtd/mybatis-3-mapper.dtd\">\n" +
+                        "<mapper namespace=\"demo\">\n" +
+                        "\n" +
+                        "<!--auto mapper generate-->\n" +
+                        "<select id=\"pageAllOrderByCreateTime\" resultType=\"DemoDO\">\n" +
+                        "    select id, gmt_create as \"createTime\"\n" +
+                        "    from demo\n" +
+                        "    order by gmt_create\n" +
+                        "    limit #{limit} offset #{offset}\n" +
+                        "</select>\n" +
+                        "</mapper>"
+        );
+    }
+
+    @Test
     public void testFindByIdIn() {
         String methodName = "findByIdIn";
 

@@ -158,4 +158,43 @@ public class AutoMapperProcessorTest {
         assert xml.contains("<otherwise>default</otherwise>");
     }
 
+    @Test
+    public void testOrderByFieldNameAllDialects() throws IOException {
+        String[] mapperResources = {
+            "fun/fengwk/automapper/processor/orderby/OrderByMySqlMapper.java",
+            "fun/fengwk/automapper/processor/orderby/OrderByPgMapper.java",
+            "fun/fengwk/automapper/processor/orderby/OrderBySql92Mapper.java",
+            "fun/fengwk/automapper/processor/orderby/OrderBySqliteMapper.java"
+        };
+        for (String mapperResource : mapperResources) {
+            String xmlResource = mapperResource.replace(".java", ".xml");
+
+            Compilation compilation = Compiler
+                .javac()
+                .withProcessors(new AutoMapperProcessor())
+                .compile(
+                    JavaFileObjects.forResource("fun/fengwk/automapper/processor/orderby/OrderByDemoDO.java"),
+                    JavaFileObjects.forResource(mapperResource)
+                );
+
+            Optional<JavaFileObject> generatedFile = compilation.generatedFile(
+                StandardLocation.CLASS_OUTPUT, xmlResource
+            );
+            assert generatedFile.isPresent() : xmlResource;
+
+            String xml = generatedFile.get().getCharContent(false).toString();
+            // createTime 属性通过 @FieldName("gmt_create") 映射到数据库字段 gmt_create（@FieldName 指定的名字不加quote）
+            assert xml.contains("<select id=\"findAllOrderByCreateTime\" resultType=\"fun.fengwk.automapper.processor.orderby.OrderByDemoDO\">") : xmlResource;
+            assert xml.contains("order by gmt_create") : xmlResource;
+            assert !xml.contains("order by create_time") : xmlResource;
+            // 多字段排序：其余字段名经过naming converter转换并quote
+            String quote = xml.contains("`") ? "`" : "\"";
+            assert xml.contains("order by gmt_create, " + quote + "id" + quote + " desc") : xmlResource;
+            // 非JavaBean属性的OrderBy变量保持naming converter fallback
+            assert xml.contains("order by " + quote + "some_field" + quote) : xmlResource;
+            // MethodExpr 与方法名表达式使用相同的解析规则
+            assert xml.contains("<select id=\"listByCreateTime\" resultType=\"fun.fengwk.automapper.processor.orderby.OrderByDemoDO\">") : xmlResource;
+        }
+    }
+
 }

@@ -3,9 +3,11 @@ package fun.fengwk.automapper.processor.mapper;
 import fun.fengwk.automapper.annotation.AutoMapper;
 import fun.fengwk.automapper.annotation.DBType;
 import fun.fengwk.automapper.annotation.NamingStyle;
+import fun.fengwk.automapper.processor.AutoMapperException;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Properties;
 
 /**
@@ -35,7 +37,11 @@ public class GlobalConfig {
         if (dbType != null) {
             try {
                 return DBType.valueOf(dbType);
-            } catch (IllegalArgumentException ignore) {}
+            } catch (IllegalArgumentException e) {
+                throw new AutoMapperException(
+                    "Invalid dbType '%s' in global config '%s', expected one of %s",
+                    dbType, RESOURCE_PATH, Arrays.toString(DBType.values()));
+            }
         }
         return null;
     }

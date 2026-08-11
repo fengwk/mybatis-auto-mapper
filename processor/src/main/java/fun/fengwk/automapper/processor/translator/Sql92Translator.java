@@ -508,7 +508,7 @@ public class Sql92Translator extends Translator {
 
         if (find.childrenSize() > 1) {
             addTextNode(selectElement, INDENT);
-            translateOrderBy(selectElement, (OrderBy) find.getChild(1));
+            translateOrderBy(selectElement, (OrderBy) find.getChild(1), ret);
             addTextNode(selectElement, LF);
         } else {
             List<Param> dynamicOrderByParams = params.stream()
@@ -607,7 +607,7 @@ public class Sql92Translator extends Translator {
 
         if (page.childrenSize() > 1) {
             addTextNode(selectElement, INDENT);
-            translateOrderBy(selectElement, (OrderBy) page.getChild(1));
+            translateOrderBy(selectElement, (OrderBy) page.getChild(1), ret);
             addTextNode(selectElement, LF);
         } else {
             List<Param> dynamicOrderByParams = params.stream()
@@ -730,24 +730,24 @@ public class Sql92Translator extends Translator {
         }
     }
 
-    private void translateOrderBy(Element parent, OrderBy orderBy) {
+    private void translateOrderBy(Element parent, OrderBy orderBy, Return ret) {
         addTextNode(parent, "order by", BLANK);
-        doTranslateOrderBy(parent, orderBy.getChild(0));
+        doTranslateOrderBy(parent, orderBy.getChild(0), ret);
     }
 
-    private void doTranslateOrderBy(Element parent, ASTNode node) {
+    private void doTranslateOrderBy(Element parent, ASTNode node, Return ret) {
         if (node instanceof ConnectOp) {
-            doTranslateOrderBy(parent, node.getChild(0));
+            doTranslateOrderBy(parent, node.getChild(0), ret);
             addTextNode(parent, ", ");
-            doTranslateOrderBy(parent, node.getChild(1));
+            doTranslateOrderBy(parent, node.getChild(1), ret);
         } else if (node instanceof OrderByOp) {
-            translateOrderByOp(parent, (OrderByOp) node);
+            translateOrderByOp(parent, (OrderByOp) node, ret);
         } else {
             throw new TranslateException("Translate error, %s", node);
         }
     }
 
-    private void translateOrderByOp(Element parent, OrderByOp orderByOp) {
+    private void translateOrderByOp(Element parent, OrderByOp orderByOp, Return ret) {
         Token lexeme = orderByOp.getLexeme();
         Keyword kw = Keyword.of(lexeme.getValue());
         BiConsumer<String, AddTextNode> translator = orderByTranslatorMap.get(kw);
@@ -756,7 +756,21 @@ public class Sql92Translator extends Translator {
         }
 
         Variable variable = (Variable) orderByOp.getChild(0);
-        translator.accept(fieldNamingConverter.convert(StringUtils.upperCamelToLowerCamel(variable.getLexeme().getValue())), texts -> addTextNode(parent, texts));
+        String variableName = StringUtils.upperCamelToLowerCamel(variable.getLexeme().getValue());
+        translator.accept(resolveOrderByFieldName(variableName, ret), texts -> addTextNode(parent, texts));
+    }
+
+    // 如果OrderBy变量匹配返回JavaBean的属性，优先使用该属性已解析的数据库字段名（例如通过@FieldName指定的），
+    // 否则保持原有naming converter转换逻辑，以便支持按物理数据库字段名表达的用法
+    private String resolveOrderByFieldName(String variableName, Return ret) {
+        if (ret != null && ret.getBeanFields() != null) {
+            for (BeanField beanField : ret.getBeanFields()) {
+                if (variableName.equals(beanField.getName())) {
+                    return beanField.getFieldName();
+                }
+            }
+        }
+        return fieldNamingConverter.convert(variableName);
     }
 
     private Param getEntityParamRequired(List<Param> params, String methodName) {

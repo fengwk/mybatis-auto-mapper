@@ -134,4 +134,93 @@ public class PostgreSqlTranslatorTest {
         assert xml.contains("limit #{limit} offset #{offset}");
     }
 
+    @Test
+    public void testFindAllOrderByFieldName() {
+        String methodName = "findAllOrderByCreateTime";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        PostgreSqlTranslator translator = new PostgreSqlTranslator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        String xml = DOMUtils.toString(translator.getDocument());
+        assert xml.contains("<select id=\"findAllOrderByCreateTime\" resultType=\"DemoDO\">");
+        assert xml.contains("order by gmt_create");
+        assert !xml.contains("order by create_time");
+    }
+
+    @Test
+    public void testFindAllOrderByMultiField() {
+        String methodName = "findAllOrderByCreateTimeAndIdDesc";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        PostgreSqlTranslator translator = new PostgreSqlTranslator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        String xml = DOMUtils.toString(translator.getDocument());
+        assert xml.contains("order by gmt_create, id desc");
+    }
+
+    @Test
+    public void testFindAllOrderByFallback() {
+        String methodName = "findAllOrderBySomeField";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        PostgreSqlTranslator translator = new PostgreSqlTranslator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, null, ret, false));
+
+        String xml = DOMUtils.toString(translator.getDocument());
+        assert xml.contains("order by some_field");
+    }
+
+    @Test
+    public void testFindAllOrderByMethodExpr() {
+        String methodName = "listByCreateTime";
+        String methodExpr = "findAllOrderByCreateTime";
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        PostgreSqlTranslator translator = new PostgreSqlTranslator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, methodExpr, null, ret, false));
+
+        String xml = DOMUtils.toString(translator.getDocument());
+        assert xml.contains("<select id=\"listByCreateTime\" resultType=\"DemoDO\">");
+        assert xml.contains("order by gmt_create");
+    }
+
+    @Test
+    public void testPageAllOrderByFieldName() {
+        String methodName = "pageAllOrderByCreateTime";
+
+        Param p1 = new Param("int", "int", "offset", "offset", false, false, false, false, null, false, false);
+        Param p2 = new Param("int", "int", "limit", "limit", false, false, false, false, null, false, false);
+
+        BeanField bf1 = new BeanField("id", "id", true, false, null, null, true, false, false, false);
+        BeanField bf2 = new BeanField("createTime", "gmt_create", false, false, null, null, false, false, false, false);
+
+        Return ret = new Return("DemoDO", true, Arrays.asList(bf1, bf2));
+
+        PostgreSqlTranslator translator = new PostgreSqlTranslator(new TranslateContext("demo", "demo", new LowerUnderScoreCaseConverter()));
+        translator.translate(new MethodInfo(methodName, Arrays.asList(p1, p2), ret, false));
+
+        String xml = DOMUtils.toString(translator.getDocument());
+        assert xml.contains("<select id=\"pageAllOrderByCreateTime\" resultType=\"DemoDO\">");
+        assert xml.contains("order by gmt_create");
+        assert xml.contains("limit #{limit} offset #{offset}");
+    }
+
 }

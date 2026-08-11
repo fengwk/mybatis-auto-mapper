@@ -79,7 +79,6 @@ public class AutoMapperInfo {
 
     // 检查注解方法是否被用户明确设置了
     private static boolean isExplicit(AnnotationMirror autoMapperMirror, String methodName) {
-        System.out.println(autoMapperMirror + " " + methodName);
         Map<? extends ExecutableElement, ? extends AnnotationValue> elementValues = autoMapperMirror.getElementValues();
         for (Map.Entry<? extends ExecutableElement, ? extends AnnotationValue> e : elementValues.entrySet()) {
             if (methodName.equals(e.getKey().getSimpleName().toString())) {
