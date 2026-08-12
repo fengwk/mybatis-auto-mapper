@@ -38,7 +38,7 @@ Maven:
 <dependency>
     <groupId>fun.fengwk.auto-mapper</groupId>
     <artifactId>auto-mapper-processor</artifactId>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <scope>provided</scope>
 </dependency>
 ```
@@ -47,8 +47,8 @@ Gradle (Java):
 
 ```groovy
 dependencies {
-    compileOnly "fun.fengwk.auto-mapper:auto-mapper-processor:1.0.0"
-    annotationProcessor "fun.fengwk.auto-mapper:auto-mapper-processor:1.0.0"
+    compileOnly "fun.fengwk.auto-mapper:auto-mapper-processor:1.0.1"
+    annotationProcessor "fun.fengwk.auto-mapper:auto-mapper-processor:1.0.1"
 }
 ```
 
