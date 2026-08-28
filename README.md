@@ -1,3 +1,5 @@
+
+
 # AutoMapper
 
 AutoMapper 是一个 **MyBatis 编译期 SQL 生成器**。你只需要在 Mapper 接口上声明方法并加 `@AutoMapper`，框架会在编译期生成或增量更新对应 XML。
@@ -276,7 +278,7 @@ fun.fengwk.automapper.annotation.AutoMapper.tableNameSuffix=
 
 ```bash
 env JAVA_HOME=$JAVA_HOME_8 mvn -pl example -am clean package -DskipTests
-env JAVA_HOME=$JAVA_HOME_8 mvn -pl example spring-boot:run
+env JAVA_HOME=$JAVA_HOME_8 mvn -pl example org.springframework.boot:spring-boot-maven-plugin:2.4.4:run
 ```
 
 ### 9.4 体验接口
